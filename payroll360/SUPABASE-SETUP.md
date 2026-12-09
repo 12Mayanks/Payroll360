@@ -2,18 +2,18 @@
 
 Use a dedicated Supabase project. The Angular build can run without credentials and will show a configuration message at sign-in. Keep a separate, disposable development database for verification. The repository was publicly readable during Phase 2 verification. In GitHub repository Settings, use the visibility controls to make it private before operational use.
 
-## 1. Create the dedicated project
+## 1. Confirm the dedicated project and configure Auth
 
-1. In the Supabase dashboard create a Free project named **payroll360**. Choose Mumbai, India if available. Record its project reference. Confirm this reference before every SQL operation and before configuring Angular.
-2. Generate a strong database password and save it in your password manager. Keep the database password, secret and service-role keys out of browser configuration, chat, screenshots and Git.
-3. Enable the Data API for the public schema. Keep automatic grants for new tables disabled and automatic RLS enabled. The migration also explicitly enables RLS and grants the required table and column access. Leave GitHub automatic database deployment disconnected.
+1. The owner has created **payroll360**. Its project reference is `okhxknjtkwhcutppmnkn` and its URL is `https://okhxknjtkwhcutppmnkn.supabase.co`. Confirm this reference in the dashboard before running SQL.
+2. The owner confirmed that the Data API is enabled, automatic API grants are disabled and automatic RLS is enabled. The migration explicitly grants the required table and column privileges and enables RLS on all six tables.
+3. Use the project's publishable key for Angular. Keep administrative credentials outside the application.
 4. Under Authentication, enable the email/password provider, disable new user sign-ups, disable anonymous sign-ins and leave social/phone providers disabled. Under URL Configuration use http://localhost:4200 as the local Site URL and allow the exact local app URL if needed. Restrict future URLs to known deployment origins. This application signs in using a password and does not consume recovery or magic-link redirects.
 
 Supabase documents how Data API grants and policies work together and how password sign-in is configured. [Data API security](https://supabase.com/docs/guides/api/securing-your-api) · [Password authentication](https://supabase.com/docs/guides/auth/passwords)
 
 ## 2. Install the schema and verify it
 
-Open the SQL Editor for the intended project. On a new database execute the entire file `supabase/migrations/202612090001_owner_workspace.sql` once, including BEGIN and COMMIT. It creates six tables, constraints, indexes, trigger functions, individual grants and policies. There is no owner account or profile in the migration. Existing tables with the same names require investigation before any retry.
+There is one Phase 2 schema migration. In the Payroll360 dashboard, open **SQL Editor → New query**, paste the entire contents of [202612090001_owner_workspace.sql](supabase/migrations/202612090001_owner_workspace.sql), including `BEGIN` and `COMMIT`, and select **Run** once. Wait for success before provisioning the owner in section 3. The migration creates six tables, constraints, indexes, audit triggers, explicit grants and owner-scoped policies. If the database already contains tables with these names, check the installation history before running the file.
 
 For security verification, use an **empty disposable development database** with the same migration before provisioning a profile. Run `supabase/tests/owner_workspace.sql` as a single script in one connection from a privileged SQL Editor or psql. With a private test connection configured via standard PostgreSQL environment variables, the equivalent commands are:
 
@@ -45,7 +45,7 @@ where id = 'REPLACE-WITH-AUTH-USER-UUID'::uuid;
 ## 4. Connect Angular
 
 1. From the intended project's Connect dialog or Project Settings, copy its **Project URL** and **publishable** API key beginning with `sb_publishable_`. Verify the project reference in the URL.
-2. From the directory containing package.json copy `.env.example` to `.env.local`. Replace the two placeholders with the dedicated project's actual values. The shell environment can also provide SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+2. This checkout already has the supplied URL and publishable key in the Git-ignored `.env.local`. On a fresh checkout, copy `.env.example` to `.env.local` beside package.json and fill in those two values. Pre-existing shell variables take precedence, so use the same Payroll360 project reference in build environments.
 3. Run `npm ci` for a fresh checkout and `npm start` for development. Visit http://localhost:4200. Use `npm run build` for production compilation.
 4. The prestart/prebuild/prewatch script reads .env.local and writes only these two public values into the ignored `public/payroll-config.json`. Angular copies this same-origin runtime asset into the browser build. Restart or rebuild after configuration changes. If invoking the Angular CLI directly, run `node scripts/configure.mjs` first. Missing values show a configuration error and keep protected pages closed.
 5. For a future Cloudflare static-assets build, supply the same two public build variables and run npm run build. Serve the generated JSON asset as JSON, use SPA fallback for internal routes and prevent stale caching of the config. Browser code reads the file with no-store. This phase does not deploy a Worker.

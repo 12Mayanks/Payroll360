@@ -1,6 +1,10 @@
 # Payroll360 progress
 
-**9 December 2026 · Phase 2 implemented locally. Hosted configuration and acceptance are pending.**
+**9 December 2026 · Angular configured for the dedicated Payroll360 project. Hosted schema installation, owner provisioning and live acceptance are pending.**
+
+The owner confirmed project reference `okhxknjtkwhcutppmnkn`, with the Data API enabled, automatic API grants disabled and automatic RLS enabled. The supplied URL and publishable key are in the ignored `.env.local`. After rebuilding, both `public/payroll-config.json` and its production copy matched those two values exactly and contained only those fields. Git ignores all three files.
+
+With this configuration, `npm run build` passed and `npm test -- --watch=false` passed all 15 tests across three suites. The Phase 2 migration and ownership verification script also passed again in a fresh local PGlite database. Hosted sign-in and hosted policy enforcement remain unverified.
 
 ## Delivered
 
@@ -31,6 +35,6 @@ The database migration defines six tables, explicit column grants, RLS and trigg
 
 GitHub's anonymous repository metadata reported **public**. Make the repository private before operational use. No changes were pushed or deployed. The Git parent also contains other projects; scope review and staging to Payroll360.
 
-Follow SUPABASE-SETUP.md in the dedicated project. Verify dashboard auth settings, manually apply the migration, provision the single consultant, provide the two public configuration values and test sign-in plus allowed/denied operations against the actual Auth and Data API services. Check password recovery and perform consultant acceptance using synthetic companies and employees before entering real information. Hosted RLS, live Data API filtering/relationships and hosted account settings have yet to be verified. No hosted credentials or migrations were used during local verification.
+Follow SUPABASE-SETUP.md in the dedicated project. Verify dashboard Auth settings, manually apply `supabase/migrations/202612090001_owner_workspace.sql`, provision the single consultant and test sign-in and company-scoped operations against the actual Auth and Data API services. Check password recovery and perform consultant acceptance using synthetic companies and employees before entering real information.
 
 After Phase 2 acceptance, the next scheduled development phase is the minimum wage master and dynamic salary configurations. That work requires explicit approval, consultant-confirmed classifications and effective dates.
