@@ -6,7 +6,10 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "prestart": "node scripts/configure.mjs",
+    "prebuild": "node scripts/configure.mjs",
+    "prewatch": "node scripts/configure.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -17,6 +20,8 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@lucide/angular": "^1.89.0",
+    "@supabase/supabase-js": "^2.120.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

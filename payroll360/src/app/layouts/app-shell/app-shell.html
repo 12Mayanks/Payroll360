@@ -1,0 +1,22 @@
+@if (auth.owner()) {
+  <a class="skip" href="#main-content" (click)="$event.preventDefault(); mainContent.focus()"
+    >Skip to content</a
+  >
+  <div class="shell" [class.collapsed]="compact()">
+    <aside class="desktop-sidebar">
+      <app-sidebar [compact]="compact()" (toggle)="compact.set(!compact())" />
+    </aside>
+    <div class="workspace">
+      <app-workspace-header [page]="page()" (menu)="openDrawer()" />
+      <main #mainContent id="main-content" tabindex="-1"><router-outlet /></main>
+    </div>
+  </div>
+  <dialog
+    #drawer
+    class="drawer"
+    aria-label="Workspace navigation"
+    (click)="$event.target === drawer && closeDrawer()"
+  >
+    <app-sidebar [mobile]="true" (toggle)="closeDrawer()" (navigate)="closeDrawer()" />
+  </dialog>
+}

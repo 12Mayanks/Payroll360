@@ -1,0 +1,221 @@
+@if (error()) {
+  <p role="alert" class="field-error">{{ error() }}</p>
+}
+@if (message()) {
+  <p role="status" class="notice">{{ message() }}</p>
+}
+@if (selected(); as row) {
+  <section class="panel master-panel">
+    <div class="panel-header">
+      <h2>{{ title(row) }}</h2>
+      <div class="inline-actions">
+        <button class="button" (click)="selected.set(null)">Back to list</button>
+        @if (canEdit()) {
+          <button class="button primary" (click)="editor.set({ row })">Edit {{ name() }}</button>
+        }
+      </div>
+    </div>
+    @if (table() === 'employees') {
+      <p>Company · {{ context.selected()?.company_name }}</p>
+    }
+    @for (section of sections(); track section.name) {
+      <h3>{{ section.name }}</h3>
+      <dl class="detail-grid">
+        @for (f of section.fields; track f.key) {
+          <div>
+            <dt>{{ f.label }}</dt>
+            <dd>{{ value(row, f.key) }}</dd>
+          </div>
+        }
+      </dl>
+    }
+    @if (table() === 'employees') {
+      <h3>Payroll records</h3>
+      <dl class="detail-grid">
+        @for (
+          label of ['Salary structure', 'Minimum wage assignment', 'Payslip history'];
+          track label
+        ) {
+          <div>
+            <dt>{{ label }}</dt>
+            <dd>Available in a later phase</dd>
+          </div>
+        }
+      </dl>
+    }
+    @if (table() === 'companies') {
+      <h3>Employee overview</h3>
+      <p>{{ value(row, 'employees') }} active employees</p>
+    }
+  </section>
+  @if (table() === 'companies') {
+    <app-directory table="principal_employers" [company]="row.id" [editable]="row.is_active" />
+    <app-directory table="employee_categories" [company]="row.id" [editable]="row.is_active" />
+  }
+} @else {
+  <section class="panel master-panel" [attr.aria-busy]="listing.isLoading() || busy()">
+    <div class="panel-header">
+      <h2>
+        @switch (table()) {
+          @case ('companies') {
+            Company directory
+          }
+          @case ('employees') {
+            Employee directory
+          }
+          @case ('employee_categories') {
+            Employee categories
+          }
+          @default {
+            Principal employers
+          }
+        }
+      </h2>
+      @if (editable()) {
+        <button
+          class="button primary"
+          [disabled]="!canEdit() || busy()"
+          (click)="editor.set({ row: null })"
+        >
+          Add {{ name() }}
+        </button>
+      }
+    </div>
+    <div class="filters">
+      <label
+        >Search by name or code<input
+          type="search"
+          [value]="filters().search"
+          (input)="filter('search', $any($event.target).value)"
+      /></label>
+      <label
+        >Status<select
+          [value]="filters().status"
+          (change)="filter('status', $any($event.target).value)"
+        >
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select></label
+      >
+      @if (table() === 'employees') {
+        <label
+          >Department<input
+            [value]="filters().department"
+            (input)="filter('department', $any($event.target).value)"
+        /></label>
+        <label
+          >Category<select (change)="filter('category', $any($event.target).value)">
+            <option value="">All categories</option>
+            @for (c of categories(); track c.id) {
+              <option [value]="c.id">{{ c['category_name'] }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Principal employer<select (change)="filter('principal', $any($event.target).value)">
+            <option value="">All principal employers</option>
+            @for (c of principals(); track c.id) {
+              <option [value]="c.id">{{ c['employer_name'] }}</option>
+            }
+          </select></label
+        >
+      }
+      @if (table() === 'companies') {
+        <label
+          >Sort by name<select
+            (change)="filter('descending', $any($event.target).value === 'desc')"
+          >
+            <option value="asc">A to Z</option>
+            <option value="desc">Z to A</option>
+          </select></label
+        >
+      }
+    </div>
+    @if (choices.error()) {
+      <p role="alert">
+        Assignment options could not be loaded.
+        <button class="button" (click)="choices.reload()">Retry options</button>
+      </p>
+    }
+    @if (listing.error()) {
+      <p role="alert">
+        Could not load records. <button class="button" (click)="listing.reload()">Retry</button>
+      </p>
+    } @else if (listing.isLoading()) {
+      <p role="status">Loading records…</p>
+    } @else if (listing.hasValue()) {
+      @if (listing.value().rows.length) {
+        <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="name() + ' list'">
+          <table>
+            <thead>
+              <tr>
+                @for (c of columns(); track c.key) {
+                  <th scope="col">{{ c.label }}</th>
+                }
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of listing.value().rows; track row.id) {
+                <tr>
+                  @for (c of columns(); track c.key) {
+                    <td>{{ value(row, c.key) }}</td>
+                  }
+                  <td>{{ row.is_active ? 'Active' : 'Inactive' }}</td>
+                  <td>
+                    <div class="inline-actions">
+                      <button (click)="open(row)" [disabled]="busy()">View</button>
+                      @if (editable()) {
+                        <button (click)="open(row, true)" [disabled]="!canEdit() || busy()">
+                          Edit</button
+                        ><button (click)="toggle(row)" [disabled]="busy()">
+                          {{ row.is_active ? 'Deactivate' : 'Reactivate' }}
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>No matching records.</p>
+      }
+      @if (listing.value().total > pageSize || filters().page) {
+        <div class="pager">
+          <button
+            class="button"
+            [disabled]="filters().page === 0"
+            (click)="filter('page', filters().page - 1)"
+          >
+            Previous
+          </button>
+          <span>Page {{ filters().page + 1 }} · {{ listing.value().total }} records</span>
+          <button
+            class="button"
+            [disabled]="(filters().page + 1) * pageSize >= listing.value().total"
+            (click)="filter('page', filters().page + 1)"
+          >
+            Next
+          </button>
+        </div>
+      }
+    }
+  </section>
+}
+@if (editor(); as edit) {
+  @if (canEdit()) {
+    <app-record-editor
+      [table]="table()"
+      [company]="company()"
+      [row]="edit.row"
+      [categories]="categories()"
+      [principals]="principals()"
+      (closed)="editor.set(null)"
+      (saved)="changed()"
+    />
+  }
+}

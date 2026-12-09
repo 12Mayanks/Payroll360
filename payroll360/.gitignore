@@ -42,3 +42,39 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Private credentials and local service configuration
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+.supabase/
+supabase/.temp/
+src/environments/*.local.ts
+src/environments/*.private.ts
+*.pem
+*.p12
+*.key
+
+# Confidential input files, database dumps and generated employee documents
+private/
+imports/
+exports/
+payslip-downloads/
+backups/
+*.xls
+*.xlsx
+*.xlsm
+*.ods
+*.csv
+*.tsv
+*.pdf
+*.zip
+*.dump
+*.backup
+/public/payroll-config.json
+*.sql.gz
+*.bak
+credentials/

@@ -1,0 +1,71 @@
+<header class="topbar">
+  <button
+    class="mobile-menu icon-button"
+    aria-label="Open navigation"
+    aria-haspopup="dialog"
+    (click)="menu.emit()"
+  >
+    <svg lucideMenu />
+  </button>
+  <div class="breadcrumb">
+    <span>{{ page().group }}</span
+    ><svg lucideChevronRight /><strong>{{ page().title }}</strong>
+  </div>
+  <div class="context">
+    <button
+      class="context-control company-trigger"
+      popovertarget="company-panel"
+      aria-label="Select active company"
+    >
+      <svg lucideBuilding /><span>{{ context.selected()?.company_name || 'All companies' }}</span
+      ><svg lucideChevronDown />
+    </button>
+    <div id="company-panel" class="company-panel" #picker popover>
+      <label
+        >Find a company<input
+          type="search"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+      /></label>
+      @if (context.loading()) {
+        <p role="status">Loading companies…</p>
+      }
+      @if (context.error()) {
+        <p role="alert">
+          Could not load companies. <button (click)="context.refresh()">Retry</button>
+        </p>
+      }
+      <div class="company-options">
+        <button [attr.aria-pressed]="!context.selected()" (click)="select(null, picker)">
+          All companies
+        </button>
+        @for (c of matches(); track c.id) {
+          <button
+            [attr.aria-pressed]="context.selected()?.id === c.id"
+            (click)="select(c.id, picker)"
+          >
+            {{ c.company_name }} · {{ c.company_code }}
+          </button>
+        }
+      </div>
+      <a routerLink="/companies" (click)="picker.hidePopover()">Manage companies</a>
+    </div>
+    @if (page().monthly) {
+      <button class="context-control" disabled aria-label="Payroll month selector unavailable">
+        <svg lucideCalendarDays />{{ month }}<svg lucideChevronDown />
+      </button>
+    }
+    <button class="profile-button" popovertarget="account-panel" aria-label="Open profile options">
+      <span><svg lucideUserRound /></span><svg lucideChevronDown />
+    </button>
+    <div id="account-panel" #account popover>
+      <strong>{{ auth.owner()?.name }}</strong>
+      <p>{{ auth.owner()?.email }}</p>
+      <a routerLink="/settings" (click)="account.hidePopover()">Settings</a
+      ><button (click)="logout()">Log out</button>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+    </div>
+  </div>
+</header>

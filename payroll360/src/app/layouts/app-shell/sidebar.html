@@ -1,0 +1,54 @@
+<div class="sidebar" [class.compact]="compact()">
+  <div class="brand-row">
+    <a
+      class="brand"
+      routerLink="/dashboard"
+      aria-label="Payroll360 dashboard"
+      (click)="navigate.emit()"
+    >
+      <span class="brand-mark"><svg lucideLayers /></span
+      ><span class="brand-name">Payroll<span>360</span></span></a
+    >
+    @if (mobile()) {
+      <button class="close-drawer" aria-label="Close navigation" (click)="toggle.emit()">
+        <svg lucideX />
+      </button>
+    }
+  </div>
+  <nav aria-label="Main navigation">
+    @for (group of groups; track group.name) {
+      <div class="nav-group" role="group" [attr.aria-label]="group.name">
+        <div class="group-name">{{ group.name }}</div>
+        @for (page of group.pages; track page.path) {
+          <a
+            [routerLink]="['/', page.path]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [attr.aria-label]="page.title"
+            [attr.title]="compact() ? page.title : null"
+            (click)="navigate.emit()"
+          >
+            <svg [lucideIcon]="page.icon" /><span class="nav-text">{{ page.title }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+  @if (!mobile()) {
+    <div class="sidebar-footer">
+      <button
+        (click)="toggle.emit()"
+        [attr.aria-label]="compact() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [attr.aria-expanded]="!compact()"
+        [title]="compact() ? 'Expand sidebar' : 'Collapse sidebar'"
+      >
+        @if (compact()) {
+          <svg lucidePanelLeftOpen />
+        } @else {
+          <svg lucidePanelLeftClose />
+        }
+        <span class="nav-text">Collapse sidebar</span>
+      </button>
+    </div>
+  }
+</div>

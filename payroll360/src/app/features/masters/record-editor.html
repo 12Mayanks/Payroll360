@@ -1,0 +1,68 @@
+<dialog
+  #dialog
+  class="edit-dialog"
+  [attr.aria-label]="(row() ? 'Edit ' : 'Add ') + label()"
+  (cancel)="$event.preventDefault(); cancel()"
+>
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="panel-header">
+      <h2>{{ row() ? 'Edit' : 'Add' }} {{ label() }}</h2>
+      <button type="button" class="button" (click)="cancel()" [disabled]="busy()">Cancel</button>
+    </div>
+    @for (section of sections(); track section.name) {
+      <fieldset class="field-grid">
+        <legend>{{ section.name }}</legend>
+        @for (f of section.fields; track f.key) {
+          <label
+            >{{ f.label }}{{ f.required ? ' *' : '' }}
+            @switch (f.type) {
+              @case ('checkbox') {
+                <input type="checkbox" [formControlName]="f.key" />
+              }
+              @case ('select') {
+                <select [formControlName]="f.key" [required]="!!f.required">
+                  <option value="">{{ f.required ? 'Choose an option' : 'Unassigned' }}</option>
+                  @for (opt of options(f); track opt.id) {
+                    <option [value]="opt.id">{{ opt.name }}</option>
+                  }
+                </select>
+              }
+              @case ('textarea') {
+                <textarea [formControlName]="f.key" [required]="!!f.required" rows="2"></textarea>
+              }
+              @default {
+                <input
+                  [type]="f.type || 'text'"
+                  [formControlName]="f.key"
+                  [required]="!!f.required"
+                  [attr.inputmode]="f.key === 'pin_code' ? 'numeric' : null"
+                />
+              }
+            }
+            @if (form.controls[f.key].touched && form.controls[f.key].invalid) {
+              <small class="field-error">{{
+                f.key === 'pin_code'
+                  ? 'Enter a six-digit PIN code.'
+                  : f.type === 'email'
+                    ? 'Enter a valid email address.'
+                    : 'Enter ' + f.label.toLowerCase() + '.'
+              }}</small>
+            }
+          </label>
+        }
+      </fieldset>
+    }
+    @if (form.errors?.['dateOrder']) {
+      <p class="field-error" role="alert">Leaving date must be on or after joining date.</p>
+    }
+    @if (error()) {
+      <p class="field-error" role="alert">{{ error() }}</p>
+    }
+    <div class="form-actions">
+      <button class="button" type="button" (click)="cancel()" [disabled]="busy()">Cancel</button>
+      <button class="button primary" [disabled]="busy()">
+        {{ busy() ? 'Saving…' : 'Save ' + label() }}
+      </button>
+    </div>
+  </form>
+</dialog>

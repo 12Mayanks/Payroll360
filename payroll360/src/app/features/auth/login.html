@@ -1,0 +1,59 @@
+<main class="login-wrap">
+  <section class="panel login-card">
+    <div class="login-brand"><img src="brand.svg" width="34" height="34" alt="" /> Payroll360</div>
+    <h1>Sign in to your workspace</h1>
+    @if (auth.status() === 'unconfigured') {
+      <p role="alert">
+        Workspace connection is missing. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for
+        Payroll360, then restart the app.
+      </p>
+    }
+    @if (auth.status() === 'denied' || auth.status() === 'unavailable') {
+      <p role="alert">
+        {{
+          auth.status() === 'denied'
+            ? 'Access denied. This account has no active Payroll360 owner profile.'
+            : 'Owner access could not be verified. Check the connection and database setup.'
+        }}
+      </p>
+      <button class="button" (click)="resetSession()">Return to sign-in</button>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <label
+          >Email address<input
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            required
+        /></label>
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field-error">Enter a valid email address.</small>
+        }
+        <div>
+          <label for="login-password">Password</label
+          ><span class="password-field"
+            ><input
+              id="login-password"
+              [type]="visible() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" [attr.aria-pressed]="visible()" (click)="visible.set(!visible())">
+              {{ visible() ? 'Hide' : 'Show' }} password
+            </button></span
+          >
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field-error">Enter your password.</small>
+        }
+        <button class="button primary" [disabled]="busy() || auth.status() === 'unconfigured'">
+          {{ busy() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    }
+    @if (error()) {
+      <p role="alert" class="field-error">{{ error() }}</p>
+    }
+  </section>
+</main>
